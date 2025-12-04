@@ -1,10 +1,10 @@
+# WordsCount V1.1
 import os
 import re
-from collections import defaultdict
-
 import colorama
 from bs4 import BeautifulSoup
 from tqdm import tqdm
+from collections import defaultdict
 
 # --- 1. 初始化 & Pip 风格进度条的美化函数 ---
 colorama.init()
@@ -123,7 +123,6 @@ def process_directory(directory_path: str):
         return
     print(f"[*] Found {file_count} HTML files. Starting processing...")
 
-    # 初始化统计容器
     chapter_stats = {name: defaultdict(int) for name in ORDERED_CHAPTERS}
     uncategorized_key = "(Other uncategorized files)"
     chapter_stats[uncategorized_key] = defaultdict(int)
@@ -137,7 +136,6 @@ def process_directory(directory_path: str):
     for i, file_path in enumerate(html_files):
         current_progress = (i + 1) / file_count
 
-        # 更新进度条颜色和格式
         bar_color = get_smooth_gradient_color(current_progress)
         filled_len = int(FIXED_BAR_WIDTH * current_progress)
         bar_string = "█" * filled_len + " " * (FIXED_BAR_WIDTH - filled_len)
@@ -174,7 +172,6 @@ def process_directory(directory_path: str):
     print(f"Total lines of code in blocks:   {total_code_lines_count:,}")
     print("=" * 60)
 
-    # 打印报告的辅助函数
     def print_breakdown(title, items_to_print):
         print(f"\n--- {title} ---")
         print(f"{'Chapter Title':<60} {'Files':>7} {'Words':>12} {'Numbers':>10} {'Code Lines':>12}")
@@ -185,15 +182,11 @@ def process_directory(directory_path: str):
             print(
                 f"{display_name:<60} {stats['files']:>7,} {stats['words']:>12,} {stats['numbers']:>10,} {stats['code_lines']:>12,}")
 
-    # 报告 A: 按原始顺序
-    # 需要从 ORDERED_CHAPTERS 列表中获取正确的顺序
     original_order_items = [(name, chapter_stats[name]) for name in ORDERED_CHAPTERS]
-    # 将 "Other" 文件类别添加到末尾
     if chapter_stats[uncategorized_key]["files"] > 0:
         original_order_items.append((uncategorized_key, chapter_stats[uncategorized_key]))
     print_breakdown("Per-Chapter Breakdown (Original Order)", original_order_items)
 
-    # 报告 B: 按单词量排序
     sorted_by_words_items = sorted(chapter_stats.items(), key=lambda item: item[1]["words"], reverse=True)
     print_breakdown("Per-Chapter Breakdown (Sorted by Word Count)", sorted_by_words_items)
 
@@ -202,5 +195,7 @@ def process_directory(directory_path: str):
 
 
 if __name__ == "__main__":
+    # 请将此路径修改为您的 GCC 文档根目录
     docs_folder_path = r"E:\Documents\gcc-15_2"
     process_directory(docs_folder_path)
+
