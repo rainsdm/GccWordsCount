@@ -11,7 +11,7 @@ import colorama
 colorama.init()
 
 
-# --- 2. 高级多点渐变颜色函数 (无改动) ---
+# --- 2. 高级多点渐变颜色函数---
 def get_smooth_gradient_color(progress_percentage: float) -> str:
     """
     根据进度百分比 (0.0 to 1.0) 计算从红->黄->绿的平滑渐变色。
