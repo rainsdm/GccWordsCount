@@ -11,24 +11,20 @@ import colorama
 colorama.init()
 
 
-# --- 2. 高级多点渐变颜色函数 (核心升级) ---
+# --- 2. 高级多点渐变颜色函数 (无改动) ---
 def get_smooth_gradient_color(progress_percentage: float) -> str:
     """
     根据进度百分比 (0.0 to 1.0) 计算从红->黄->绿的平滑渐变色。
     - 0.0:   纯红 (255, 0, 0)
     - 0.5:   纯黄 (255, 255, 0)
     - 1.0:   纯绿 (0, 255, 0)
-
-    在每个区间内进行线性插值，以实现丝滑过渡。
     """
-    # 定义关键颜色点 (Keyframes)
     keyframes = {
-        0.0: (255, 0, 0),  # Red
-        0.5: (255, 255, 0),  # Yellow
-        1.0: (0, 255, 0)  # Green
+        0.0: (255, 0, 0),
+        0.5: (255, 255, 0),
+        1.0: (0, 255, 0)
     }
 
-    # 找到当前进度所在的颜色区间
     if progress_percentage <= 0.5:
         start_progress, end_progress = 0.0, 0.5
         start_rgb, end_rgb = keyframes[0.0], keyframes[0.5]
@@ -36,16 +32,12 @@ def get_smooth_gradient_color(progress_percentage: float) -> str:
         start_progress, end_progress = 0.5, 1.0
         start_rgb, end_rgb = keyframes[0.5], keyframes[1.0]
 
-    # 在当前区间内计算标准化的进度 (0.0 to 1.0)
-    # 这是实现平滑过渡的关键数学步骤
     range_progress = (progress_percentage - start_progress) / (end_progress - start_progress)
 
-    # 对 RGB 的每个通道进行线性插值
     r = int(start_rgb[0] + (end_rgb[0] - start_rgb[0]) * range_progress)
     g = int(start_rgb[1] + (end_rgb[1] - start_rgb[1]) * range_progress)
     b = int(start_rgb[2] + (end_rgb[2] - start_rgb[2]) * range_progress)
 
-    # 返回可以在现代终端打印的 ANSI 24-bit 颜色代码
     return f"\x1b[38;2;{r};{g};{b}m"
 
 
@@ -104,7 +96,6 @@ def process_directory(directory_path: str):
 
     try:
         for i, file_path in enumerate(html_files):
-            # --- 3. 循环内动态更新 bar_format ---
             current_progress = i / file_count
             current_color = get_smooth_gradient_color(current_progress)
 
@@ -121,12 +112,17 @@ def process_directory(directory_path: str):
     finally:
         spinner_running = False
         spinner_thread.join(timeout=0.2)
-        final_color = get_smooth_gradient_color(1.0)  # 确保最后是纯绿色
+        final_color = get_smooth_gradient_color(1.0)
+        pbar.set_description("✓ Processing complete")
+
+        # --- 核心修改点 ---
+        # 我们现在使用完整的 bar_format 字符串，而不是简化版。
+        # tqdm 会自动处理 {remaining} 并显示最终的平均 {rate_fmt}。
         pbar.bar_format = ('{desc}{percentage:3.0f}%|' +
                            final_color + '{bar}' + reset_color +
-                           '| {n_fmt}/{total_fmt} [{elapsed}]')
-        pbar.set_description("✓ Processing complete")
-        # 多一次刷新确保最终状态正确显示
+                           '| {n_fmt}/{total_fmt} [{elapsed}, {rate_fmt}{postfix}]')
+
+        # 确保进度条在关闭前用最终的格式刷新一次
         pbar.refresh()
         pbar.close()
 
