@@ -46,7 +46,7 @@ ORDERED_CHAPTERS = list(CHAPTERS_BY_NUMBER.values()) + UNNUMBERED_CHAPTERS + [AP
 SECTION_PREFIX_RE = re.compile(r"^\s*([A-Z]|\d+)(?:\.\d+)*\s")
 
 
-# --- 3. 核心分析函数 (增强版) ---
+# --- 3. 核心分析函数 ---
 def analyze_html_file(file_path: str) -> tuple[int, int, int, str | None, list[str]]:
     """
     分析单个HTML文件, 返回 v1.1 和 v1.2 所需的所有数据。
@@ -86,7 +86,7 @@ def analyze_html_file(file_path: str) -> tuple[int, int, int, str | None, list[s
             for node in body_content.select(selector):
                 node.decompose()
 
-        text = body_content.get_text(separator=' ', strip=True).lower()
+        text = body_content.get_text(strip=True).lower()
 
         # 统计单词和数字 (来自 v1.1)
         word_count = len(re.findall(r"[a-z']+", text))
@@ -97,7 +97,7 @@ def analyze_html_file(file_path: str) -> tuple[int, int, int, str | None, list[s
 
         return word_count, number_count, code_lines_count, chapter_name, words_list
 
-    except Exception:
+    except (IOError, UnicodeError):
         return 0, 0, 0, None, []
 
 
@@ -125,7 +125,7 @@ def generate_csv_report(word_counter):
         print(f"\n[Error] Failed to write CSV file: {e}")
 
 
-# --- 5. 主处理流程 (合并版) ---
+# --- 5. 主处理流程 ---
 def process_directory(directory_path: str):
     print("[*] Discovering HTML files...")
     html_files = [os.path.join(r, fn) for r, _, fs in os.walk(directory_path) for fn in fs if
@@ -145,7 +145,7 @@ def process_directory(directory_path: str):
     # --- v1.1 的 Pip 风格进度条 ---
     pbar = tqdm(total=len(html_files), unit='file',
                 bar_format="{desc}{percentage:3.0f}%|{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}]")
-    FIXED_BAR_WIDTH = 30
+    fixed_bar_width = 30
 
     for i, file_path in enumerate(html_files):
         # 统一分析
@@ -164,8 +164,8 @@ def process_directory(directory_path: str):
         # 更新进度条
         current_progress = (i + 1) / len(html_files)
         bar_color = get_smooth_gradient_color(current_progress)
-        bar_string = "█" * int(FIXED_BAR_WIDTH * current_progress) + " " * (
-                    FIXED_BAR_WIDTH - int(FIXED_BAR_WIDTH * current_progress))
+        bar_string = "█" * int(fixed_bar_width * current_progress) + " " * (
+                    fixed_bar_width - int(fixed_bar_width * current_progress))
         pbar.bar_format = f"{{desc}}{{percentage:3.0f}}%|{bar_color}{bar_string}{reset_color}| {{n_fmt}}/{{total_fmt}} [{{elapsed}}<{{remaining}}]"
         pbar.update(1)
 
